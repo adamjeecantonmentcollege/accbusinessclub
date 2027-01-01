@@ -132,6 +132,100 @@
   /* --- MODAL LOGIC INJECTION --- */
   if (!window.openProfileModal) {
     window.openProfileModal = function (member, isAlumni) {
+      function isValidSocial(val) {
+        if (!val) return false;
+        var s = String(val).trim();
+        var sl = s.toLowerCase();
+        if (s === "" || sl === "null" || sl === "none" || sl === "undefined" || s === "#") return false;
+        return true;
+      }
+
+      function isValidWhatsApp(val) {
+        if (!isValidSocial(val)) return false;
+        var digits = String(val).replace(/[^0-9]/g, "");
+        return digits.length >= 7;
+      }
+
+      function socialLinks(member) {
+        var links = [];
+
+        if (isValidSocial(member.facebook)) {
+          var fb = String(member.facebook).trim();
+          links.push({
+            key: "facebook",
+            label: "Facebook",
+            href: fb.indexOf("http") === 0 ? fb : "https://facebook.com/" + fb.replace(/^@/, ""),
+            svg: '<svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>'
+          });
+        }
+
+        if (isValidSocial(member.instagram)) {
+          var ig = String(member.instagram).trim();
+          links.push({
+            key: "instagram",
+            label: "Instagram",
+            href: ig.indexOf("http") === 0 ? ig : "https://instagram.com/" + ig.replace(/^@/, ""),
+            svg: '<svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 3.668-.072 4.948-.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>'
+          });
+        }
+
+        if (isValidSocial(member.linkedin_url)) {
+          var li = String(member.linkedin_url).trim();
+          links.push({
+            key: "linkedin",
+            label: "LinkedIn",
+            href: li.indexOf("http") === 0 ? li : "https://linkedin.com/in/" + li,
+            svg: '<svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.73C24 .774 23.2 0 22.222 0z"/></svg>'
+          });
+        }
+
+        if (isValidWhatsApp(member.whatsapp)) {
+          var wa = String(member.whatsapp).replace(/[^0-9+]/g, "");
+          links.push({
+            key: "whatsapp",
+            label: "WhatsApp",
+            href: "https://wa.me/" + (wa.charAt(0) === "+" ? wa.slice(1) : wa),
+            svg: '<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.458 5.704 1.459h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'
+          });
+        }
+
+        return links;
+      }
+
+      function socialOptionMarkup(link) {
+        return '<a href="' + escapeAttr(link.href) + '" target="_blank" rel="noopener noreferrer" class="fab-option ' + link.key + '" aria-label="' + escapeAttr(link.label) + '">' + link.svg + '</a>';
+      }
+
+      function renderSocialFab(modal, member) {
+        var back = modal.querySelector(".profile-card-back");
+        if (!back) return;
+        var existing = modal.querySelector(".profile-social-fab");
+        if (existing) existing.remove();
+
+        var links = socialLinks(member);
+        if (links.length === 0) return; // no share button element at all
+
+        var fab = document.createElement("div");
+        fab.className = "profile-social-fab";
+        fab.innerHTML =
+          '<div class="fab-options"></div>' +
+          '<button class="fab-trigger" aria-label="Toggle Social Menu">' +
+            '<svg class="connect-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<circle cx="18" cy="5" r="3"></circle>' +
+              '<circle cx="6" cy="12" r="3"></circle>' +
+              '<circle cx="18" cy="19" r="3"></circle>' +
+              '<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>' +
+              '<line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>' +
+            '</svg>' +
+            '<svg class="close-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+              '<line x1="18" y1="6" x2="6" y2="18"></line>' +
+              '<line x1="6" y1="6" x2="18" y2="18"></line>' +
+            '</svg>' +
+          '</button>';
+        back.appendChild(fab);
+        fab.querySelector(".fab-options").innerHTML = links.map(socialOptionMarkup).join("");
+        fab.classList.remove("expanded", "force-collapsed");
+      }
       var modal = document.getElementById("profile-detail-modal");
       if (!modal) {
         modal = document.createElement("div");
@@ -190,6 +284,8 @@
           setBackgroundInteractions(true);
           setTimeout(function () {
             wrapper.classList.remove("flipped-state");
+            var fabEl = modal.querySelector(".profile-social-fab");
+            if (fabEl) fabEl.classList.remove("expanded", "force-collapsed");
           }, 400);
         };
 
@@ -200,6 +296,22 @@
         });
 
         modal.addEventListener("click", function (e) {
+          var fabEl = modal.querySelector(".profile-social-fab");
+          if (fabEl && e.target.closest(".fab-trigger")) {
+            e.stopPropagation();
+            if (fabEl.classList.contains("expanded")) {
+              fabEl.classList.remove("expanded");
+              fabEl.classList.add("force-collapsed");
+            } else {
+              fabEl.classList.add("expanded");
+              fabEl.classList.remove("force-collapsed");
+            }
+            return;
+          }
+          if (fabEl && !fabEl.contains(e.target)) {
+            fabEl.classList.remove("expanded");
+            fabEl.classList.add("force-collapsed");
+          }
           // Close when clicking outside the card wrapper / close button
           if (!e.target.closest('.profile-modal-card-wrapper') && !e.target.closest('.profile-modal-close')) {
             closeModal();
@@ -286,6 +398,8 @@
       }
 
       
+      renderSocialFab(modal, member);
+
       modal.querySelector(".profile-modal-card-wrapper").classList.remove("flipped-state");
       modal.classList.add("active");
       
