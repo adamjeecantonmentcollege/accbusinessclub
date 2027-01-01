@@ -341,6 +341,13 @@
       }
       html += '</div>';
 
+      if (member.quote) {
+        html += '<div class="profile-detail-quote">';
+        html += '  <span class="quote-mark">“</span>';
+        html += '  <p>' + escapeHtml(member.quote) + '</p>';
+        html += '</div>';
+      }
+
       return html;
     }
 
